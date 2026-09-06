@@ -1,53 +1,21 @@
 import { motion } from 'framer-motion';
 
 export default function SignatureLogo() {
-    return (
-        <motion.a
-            href="#"
-            onClick={(e) => {
-                e.preventDefault();
-                window.scrollTo({
-                    top: 0,
-                    behavior: 'smooth',
-                });
-            }}
-            whileHover={{
-                scale: 1.03,
-                y: -1,
-            }}
-            whileTap={{
-                scale: 0.98,
-            }}
-            className="inline-block select-none"
-        >
-            <div className="flex flex-col leading-none">
-                <h1
-                    className="
-            text-xl
-            md:text-2xl
-            lg:text-3xl
-            font-normal
-            bg-gradient-to-r
-            from-primary-500
-            via-accent-500
-            to-primary-500
-            bg-clip-text
-            text-transparent
-            drop-shadow-sm
-          "
-                    style={{
-                        fontFamily: "'Alex Brush', cursive",
-                    }}
-                >
-                    <span className="text-primary-500">{'<'}</span>
-
-                    <span className="mx-1 bg-gradient-to-r from-primary-500 to-accent-500 bg-clip-text text-transparent">
-                        Sachin Kr. Vishwakarma
-                    </span>
-
-                    <span className="text-primary-500">{' />'}</span>
-                </h1>
-            </div>
-        </motion.a>
-    );
+  return (
+    <motion.div
+      whileHover={{ scale: 1.03 }}
+      whileTap={{ scale: 0.97 }}
+      className="flex flex-col select-none cursor-pointer text-left group py-0.5"
+    >
+      <div className="flex items-center gap-1.5">
+        <span className="font-condensed font-black text-2xl sm:text-[26px] tracking-tight uppercase text-neutral-900 group-hover:text-cyan-600 transition-colors leading-none">
+          Sachin
+        </span>
+        <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 group-hover:scale-125 transition-transform shrink-0 self-center" />
+      </div>
+      <span className="text-[9px] sm:text-[10px] font-mono font-bold tracking-[0.28em] uppercase text-neutral-500 group-hover:text-neutral-800 transition-colors leading-none mt-1">
+        Vishwakarma
+      </span>
+    </motion.div>
+  );
 }

@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { Menu, X, ArrowUpRight } from "lucide-react";
 import SignatureLogo from "../Effects/SignatureLogo";
+import GlitchText from "../Effects/GlitchText";
 
 const navLinks = [
+  { label: "Intro", href: "#home" },
   { label: "About", href: "#about" },
-  { label: "Skills", href: "#skills" },
-  { label: "Projects", href: "#projects" },
+  { label: "Work", href: "#projects" },
   { label: "Experience", href: "#experience" },
   { label: "Services", href: "#services" },
   { label: "Contact", href: "#contact" },
@@ -14,200 +15,184 @@ const navLinks = [
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState("about");
+  const [activeSection, setActiveSection] = useState("home");
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  // Navbar background
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 40);
 
-    window.addEventListener("scroll", onScroll);
+      // Calculate which section is currently active
+      const scrollPosition = window.scrollY + 200;
 
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  // Active section
-  useEffect(() => {
-    const sections = navLinks
-      .map((item) => document.getElementById(item.href.substring(1)))
-      .filter(Boolean) as HTMLElement[];
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      {
-        threshold: 0.45,
-        rootMargin: "-90px 0px -40% 0px",
+      // Bottom of page check -> activate contact
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80) {
+        setActiveSection("contact");
+        return;
       }
-    );
 
-    sections.forEach((section) => observer.observe(section));
+      const sectionElements = navLinks
+        .map((link) => {
+          const id = link.href.substring(1);
+          const el = document.getElementById(id);
+          if (!el) return null;
+          return {
+            id,
+            top: el.offsetTop,
+            bottom: el.offsetTop + el.offsetHeight,
+          };
+        })
+        .filter(Boolean) as { id: string; top: number; bottom: number }[];
 
-    return () => observer.disconnect();
-  }, []);
-
-  // Prevent body scrolling while menu is open
-  useEffect(() => {
-    document.body.style.overflow = mobileOpen ? "hidden" : "";
-
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [mobileOpen]);
-
-  // Close menu on desktop resize
-  useEffect(() => {
-    const resize = () => {
-      if (window.innerWidth >= 768) {
-        setMobileOpen(false);
+      for (let i = sectionElements.length - 1; i >= 0; i--) {
+        const sec = sectionElements[i];
+        if (sec && scrollPosition >= sec.top) {
+          setActiveSection(sec.id);
+          break;
+        }
       }
     };
 
-    window.addEventListener("resize", resize);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll(); // Trigger immediately on mount
 
-    return () => window.removeEventListener("resize", resize);
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const handleClick = (href: string) => {
     setMobileOpen(false);
-
-    setTimeout(() => {
-      const element = document.querySelector(href);
-
-      if (!element) return;
-
-      const navbarHeight = 80;
-
-      const y =
-        element.getBoundingClientRect().top +
-        window.pageYOffset -
-        navbarHeight;
-
-      window.scrollTo({
-        top: y,
-        behavior: "smooth",
-      });
-    }, 250);
+    const element = document.querySelector(href);
+    if (!element) return;
+    const navbarHeight = 80;
+    const y = element.getBoundingClientRect().top + window.pageYOffset - navbarHeight;
+    window.scrollTo({
+      top: y,
+      behavior: "smooth",
+    });
   };
 
   return (
-    <motion.nav
-      initial={{ y: -80 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.6 }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled
-          ? "glass shadow-lg shadow-black/5"
-          : "bg-transparent"
-        }`}
-    >
-      <div className="container-custom flex h-16 md:h-20 items-center justify-between">
-
-        <SignatureLogo />
-
-        {/* Desktop */}
-
-        <div className="hidden md:flex items-center gap-1">
-          {navLinks.map((link) => (
-            <button
-              key={link.href}
-              onClick={() => handleClick(link.href)}
-              className={`relative rounded-lg px-4 py-2 text-sm font-medium transition-colors ${activeSection === link.href.substring(1)
-                  ? "text-primary-600"
-                  : "text-surface-600 hover:text-surface-900"
-                }`}
-            >
-              {activeSection === link.href.substring(1) && (
-                <motion.div
-                  layoutId="activeNav"
-                  className="absolute inset-0 rounded-lg bg-primary-50"
-                  transition={{
-                    type: "spring",
-                    stiffness: 400,
-                    damping: 30,
-                  }}
-                />
-              )}
-
-              <span className="relative z-10">
-                {link.label}
-              </span>
-            </button>
-          ))}
-
-          <motion.button
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.96 }}
-            onClick={() => handleClick("#contact")}
-            className="ml-4 rounded-xl bg-gradient-to-r from-primary-500 to-accent-500 px-5 py-2.5 text-sm font-medium text-white shadow-lg"
-          >
-            Hire Me
-          </motion.button>
-        </div>
-
-        {/* Mobile Button */}
-
-        <button
-          className="md:hidden rounded-lg p-2"
-          onClick={() => setMobileOpen((prev) => !prev)}
+    <>
+      <header className="fixed top-0 left-0 right-0 z-50 flex justify-center pt-4 px-4 pointer-events-none">
+        <motion.nav
+          initial={{ y: -60, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className={`pointer-events-auto flex items-center justify-between gap-3 px-4 sm:px-6 py-2.5 rounded-full border transition-all duration-300 w-full max-w-5xl ${
+            scrolled
+              ? "bg-white/90 backdrop-blur-2xl border-neutral-200/90 shadow-[0_16px_40px_rgba(0,0,0,0.08)]"
+              : "bg-white/75 backdrop-blur-xl border-neutral-200/60 shadow-[0_8px_30px_rgba(0,0,0,0.04)]"
+          }`}
         >
-          {mobileOpen ? <X size={22} /> : <Menu size={22} />}
-        </button>
-      </div>
-
-      {/* Mobile Menu */}
-
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={{
-              opacity: 0,
-              height: 0,
+          {/* Logo / Brand */}
+          <a
+            href="#home"
+            onClick={(e) => {
+              e.preventDefault();
+              handleClick("#home");
             }}
-            animate={{
-              opacity: 1,
-              height: "auto",
-            }}
-            exit={{
-              opacity: 0,
-              height: 0,
-            }}
-            transition={{
-              duration: 0.3,
-            }}
-            className="overflow-hidden border-t border-white/20 glass md:hidden"
+            className="flex items-center gap-2 group cursor-pointer"
           >
-            <div className="space-y-2 p-4">
+            <SignatureLogo />
+          </a>
 
-              {navLinks.map((link) => (
+          {/* Desktop Nav Links */}
+          <div className="hidden md:flex items-center gap-1 bg-neutral-100/90 p-1 rounded-full border border-neutral-200/60">
+            {navLinks.map((link) => {
+              const isActive = activeSection === link.href.substring(1);
+              return (
                 <button
                   key={link.href}
                   onClick={() => handleClick(link.href)}
-                  className={`w-full rounded-xl px-4 py-3 text-left text-sm font-medium transition ${activeSection === link.href.substring(1)
-                      ? "bg-primary-50 text-primary-600"
-                      : "text-surface-700 hover:bg-surface-50"
-                    }`}
+                  className={`relative px-3.5 py-1.5 text-xs uppercase tracking-wider font-mono font-medium rounded-full transition-colors ${
+                    isActive ? "text-neutral-900 font-bold" : "text-neutral-500 hover:text-neutral-800"
+                  }`}
                 >
-                  {link.label}
+                  {isActive && (
+                    <motion.div
+                      layoutId="activeNavPill"
+                      className="absolute inset-0 rounded-full bg-white border border-neutral-200 shadow-sm"
+                      transition={{
+                        type: "spring",
+                        stiffness: 450,
+                        damping: 35,
+                      }}
+                    />
+                  )}
+                  <span className="relative z-10">
+                    <GlitchText text={link.label} />
+                  </span>
                 </button>
-              ))}
+              );
+            })}
+          </div>
+
+          {/* Hire / CTA Button */}
+          <div className="hidden sm:flex items-center gap-3">
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => handleClick("#contact")}
+              className="group inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-semibold uppercase tracking-wider shadow-md hover:shadow-lg transition-all cursor-pointer"
+            >
+              <GlitchText text="Let's Talk" />
+              <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+            </motion.button>
+          </div>
+
+          {/* Mobile Menu Trigger */}
+          <button
+            className="md:hidden p-2 text-neutral-700 hover:text-neutral-900 rounded-full bg-neutral-100 border border-neutral-200"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label="Toggle navigation"
+          >
+            {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
+        </motion.nav>
+      </header>
+
+      {/* Mobile Drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.25 }}
+            className="fixed inset-x-4 top-20 z-50 rounded-3xl bg-white/98 backdrop-blur-2xl border border-neutral-200 p-5 shadow-2xl md:hidden"
+          >
+            <div className="flex flex-col gap-2">
+              {navLinks.map((link) => {
+                const isActive = activeSection === link.href.substring(1);
+                return (
+                  <button
+                    key={link.href}
+                    onClick={() => handleClick(link.href)}
+                    className={`flex items-center justify-between px-4 py-3 rounded-2xl text-left text-sm font-medium transition ${
+                      isActive
+                        ? "bg-neutral-100 text-cyan-600 font-bold border border-neutral-200"
+                        : "text-neutral-600 hover:bg-neutral-50"
+                    }`}
+                  >
+                    <span>
+                      <GlitchText text={link.label} />
+                    </span>
+                    {isActive && <span className="w-2 h-2 rounded-full bg-cyan-500" />}
+                  </button>
+                );
+              })}
 
               <button
                 onClick={() => handleClick("#contact")}
-                className="mt-3 w-full rounded-xl bg-gradient-to-r from-primary-500 to-accent-500 px-4 py-3 text-white"
+                className="mt-3 w-full py-3 rounded-2xl bg-neutral-900 text-white font-semibold text-sm shadow-md flex items-center justify-center gap-2"
               >
-                Hire Me
+                <GlitchText text="Let's Talk" />
+                <ArrowUpRight size={16} />
               </button>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.nav>
+    </>
   );
 }

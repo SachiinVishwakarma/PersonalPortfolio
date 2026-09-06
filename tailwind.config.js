@@ -1,9 +1,20 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {
+        dark: {
+          950: '#050505',
+          900: '#0a0a0a',
+          850: '#0f0f0f',
+          800: '#141414',
+          750: '#1a1a1a',
+          700: '#222222',
+          600: '#2d2d2d',
+          500: '#3d3d3d',
+        },
         primary: {
           50: '#eff6ff',
           100: '#dbeafe',
@@ -28,45 +39,46 @@ export default {
           800: '#155e75',
           900: '#164e63',
         },
-        surface: {
-          50: '#fafafa',
-          100: '#f5f5f7',
-          200: '#e5e5ea',
-          300: '#d1d1d6',
-          400: '#aeaeb2',
-          500: '#8e8e93',
-          600: '#636366',
-          700: '#48484a',
-          800: '#3a3a3c',
-          900: '#2c2c2e',
-        },
+        cream: {
+          50: '#fffdfa',
+          100: '#fff9ed',
+          200: '#fff3d6',
+          300: '#fee6ad',
+        }
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        display: ['Cal Sans', 'Inter', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+        condensed: ['"Barlow Condensed"', 'sans-serif'],
+        handwriting: ['Caveat', 'cursive'],
+        space: ['"Space Grotesk"', 'sans-serif'],
+        sans: ['Geist', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['"Geist Mono"', 'JetBrains Mono', 'Fira Code', 'monospace'],
       },
       animation: {
         'float': 'float 6s ease-in-out infinite',
         'float-delayed': 'float 6s ease-in-out 2s infinite',
         'float-slow': 'float 8s ease-in-out 1s infinite',
-        'glow': 'glow 2s ease-in-out infinite alternate',
-        'spin-slow': 'spin 20s linear infinite',
+        'glow': 'glow 3s ease-in-out infinite alternate',
+        'spin-slow': 'spin 25s linear infinite',
         'pulse-soft': 'pulse-soft 3s ease-in-out infinite',
+        'shimmer': 'shimmer 2.5s linear infinite',
       },
       keyframes: {
         float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-20px)' },
+          '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+          '50%': { transform: 'translateY(-14px) rotate(1deg)' },
         },
         glow: {
-          '0%': { boxShadow: '0 0 20px rgba(59,130,246,0.3)' },
-          '100%': { boxShadow: '0 0 40px rgba(59,130,246,0.6)' },
+          '0%': { opacity: '0.4', filter: 'blur(30px)' },
+          '100%': { opacity: '0.8', filter: 'blur(45px)' },
         },
         'pulse-soft': {
-          '0%, 100%': { opacity: '1' },
-          '50%': { opacity: '0.7' },
+          '0%, 100%': { opacity: '1', transform: 'scale(1)' },
+          '50%': { opacity: '0.75', transform: 'scale(0.98)' },
         },
+        shimmer: {
+          '0%': { backgroundPosition: '-200% 0' },
+          '100%': { backgroundPosition: '200% 0' },
+        }
       },
       backdropBlur: {
         xs: '2px',

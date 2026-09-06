@@ -1,227 +1,79 @@
 import { FC, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-
-import BackgroundParticles from "./BackgroundParticles";
-import TypingCode from "./TypingCode";
-import AnimatedName from "./AnimatedName";
-import ProgressBar from "./ProgressBar";
+import SignatureLogo from "../../Effects/SignatureLogo";
 
 interface SplashScreenProps {
-    onFinish: () => void;
+  onFinish: () => void;
 }
 
 const SplashScreen: FC<SplashScreenProps> = ({ onFinish }) => {
-    const [showEditor, setShowEditor] = useState(false);
-    const [showName, setShowName] = useState(false);
-    const [showProgress, setShowProgress] = useState(false);
-    const [exit, setExit] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [exit, setExit] = useState(false);
 
-    useEffect(() => {
-        const timers: ReturnType<typeof setTimeout>[] = [];
+  useEffect(() => {
+    const start = Date.now();
+    const duration = 1200; // Fast 1.2s load
 
-        timers.push(
-            setTimeout(() => {
-                setShowEditor(true);
-            }, 400)
-        );
+    const timer = setInterval(() => {
+      const elapsed = Date.now() - start;
+      const currentProgress = Math.min(Math.floor((elapsed / duration) * 100), 100);
+      setProgress(currentProgress);
 
-        timers.push(
-            setTimeout(() => {
-                setShowName(true);
-            }, 2500)
-        );
+      if (currentProgress >= 100) {
+        clearInterval(timer);
+        setTimeout(() => setExit(true), 150);
+        setTimeout(() => onFinish(), 700);
+      }
+    }, 20);
 
-        timers.push(
-            setTimeout(() => {
-                setShowProgress(true);
-            }, 3200)
-        );
+    return () => clearInterval(timer);
+  }, [onFinish]);
 
-        timers.push(
-            setTimeout(() => {
-                setExit(true);
-            }, 7000)
-        );
+  return (
+    <AnimatePresence>
+      {!exit && (
+        <motion.div
+          initial={{ opacity: 1 }}
+          exit={{
+            opacity: 0,
+            y: -40,
+            transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
+          }}
+          className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#FAF8F5] text-neutral-900 select-none px-6"
+        >
+          {/* Subtle Ambient Glow */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-cyan-500/10 rounded-full blur-[100px] pointer-events-none" />
 
-        timers.push(
-            setTimeout(() => {
-                onFinish();
-            }, 7600)
-        );
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="relative z-10 flex flex-col items-center gap-6 text-center max-w-sm w-full"
+          >
+            {/* Logo Tag */}
+            <SignatureLogo />
 
-        return () => timers.forEach(clearTimeout);
-    }, [onFinish]);
+            {/* Minimal Progress Bar */}
+            <div className="w-full relative h-1 bg-neutral-200/80 rounded-full overflow-hidden border border-neutral-300">
+              <motion.div
+                className="absolute inset-y-0 left-0 bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-600 rounded-full"
+                style={{ width: `${progress}%` }}
+                transition={{ ease: "easeOut" }}
+              />
+            </div>
 
-    return (
-        <AnimatePresence>
-            {!exit && (
-                <motion.div
-                    initial={{ opacity: 1 }}
-                    exit={{
-                        opacity: 0,
-                        scale: 1.05,
-                        filter: "blur(20px)",
-                    }}
-                    transition={{
-                        duration: 0.8,
-                    }}
-                    className="fixed inset-0 z-[9999] overflow-hidden
-          bg-gradient-to-br
-          from-white
-          via-sky-50
-          to-blue-100"
-                >
-                    {/* Background */}
-                    <BackgroundParticles />
-
-                    {/* Main Content */}
-
-                    <div className="relative z-10 flex min-h-screen items-center justify-center px-6">
-
-                        <div className="w-full max-w-6xl">
-
-                            <motion.div
-                                className="flex flex-col items-center gap-10"
-                            >
-
-                                {/* Intro */}
-
-                                <motion.div
-                                    initial={{
-                                        opacity: 0,
-                                        y: -20,
-                                    }}
-                                    animate={{
-                                        opacity: 1,
-                                        y: 0,
-                                    }}
-                                >
-                                    <p
-                                        className="
-                    text-xs
-                    md:text-sm
-                    uppercase
-                    tracking-[10px]
-                    text-blue-600
-                    font-semibold
-                    "
-                                    >
-                                        INITIALIZING PORTFOLIO
-                                    </p>
-                                </motion.div>
-
-                                {/* Editor */}
-
-                                <AnimatePresence>
-                                    {showEditor && (
-                                        <motion.div
-                                            initial={{
-                                                opacity: 0,
-                                                y: 40,
-                                                scale: 0.95,
-                                            }}
-                                            animate={{
-                                                opacity: 1,
-                                                y: 0,
-                                                scale: 1,
-                                            }}
-                                        >
-                                            <TypingCode />
-                                        </motion.div>
-                                    )}
-                                </AnimatePresence>
-
-                                {/* Name */}
-
-                                <AnimatePresence>
-                                    {showName && (
-                                        <motion.div
-                                            initial={{
-                                                opacity: 0,
-                                                y: 40,
-                                            }}
-                                            animate={{
-                                                opacity: 1,
-                                                y: 0,
-                                            }}
-                                        >
-                                            <div className="text-center">
-
-                                                <motion.p
-                                                    initial={{
-                                                        opacity: 0,
-                                                    }}
-                                                    animate={{
-                                                        opacity: 1,
-                                                    }}
-                                                    className="
-                          mb-6
-                          uppercase
-                          tracking-[8px]
-                          text-slate-500
-                          text-sm
-                          "
-                                                >
-                                                    Welcome to World of 
-                                                </motion.p>
-
-                                                <AnimatedName />
-
-                                                <motion.p
-                                                    initial={{
-                                                        opacity: 0,
-                                                    }}
-                                                    animate={{
-                                                        opacity: 1,
-                                                    }}
-                                                    transition={{
-                                                        delay: 0.8,
-                                                    }}
-                                                    className="
-                          mt-6
-                          text-slate-600
-                          text-base
-                          md:text-lg
-                          tracking-[4px]
-                          "
-                                                >
-                                                    Full Stack Developer • AI • UI/UX
-                                                </motion.p>
-
-                                            </div>
-                                        </motion.div>
-                                    )}
-                                </AnimatePresence>
-
-                                {/* Progress */}
-
-                                <AnimatePresence>
-                                    {showProgress && (
-                                        <motion.div
-                                            initial={{
-                                                opacity: 0,
-                                                y: 30,
-                                            }}
-                                            animate={{
-                                                opacity: 1,
-                                                y: 0,
-                                            }}
-                                            className="w-full flex justify-center"
-                                        >
-                                            <ProgressBar duration={3500} />
-                                        </motion.div>
-                                    )}
-                                </AnimatePresence>
-
-                            </motion.div>
-
-                        </div>
-
-                    </div>
-                </motion.div>
-            )}
-        </AnimatePresence>
-    );
+            {/* Status & Counter */}
+            <div className="w-full flex items-center justify-between text-xs font-mono text-neutral-500 font-semibold">
+              <span className="tracking-widest uppercase text-[10px]">
+                {progress < 100 ? "Loading Portfolio..." : "Ready"}
+              </span>
+              <span className="font-bold text-cyan-700">{progress}%</span>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
 };
 
 export default SplashScreen;

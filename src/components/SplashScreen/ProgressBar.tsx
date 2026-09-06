@@ -38,15 +38,15 @@ export default function ProgressBar({
 
             <div className="flex justify-between mb-2 text-sm">
 
-                <span className="font-medium text-slate-600">
-                    Initializing Portfolio...
+                <span className="font-mono text-xs text-neutral-400">
+                    Initializing Environment...
                 </span>
 
                 <motion.span
                     key={progress}
                     initial={{ opacity: 0.3 }}
                     animate={{ opacity: 1 }}
-                    className="font-bold text-blue-600"
+                    className="font-mono text-xs font-bold text-cyan-400"
                 >
                     {progress}%
                 </motion.span>
@@ -54,7 +54,7 @@ export default function ProgressBar({
 
             {/* Progress */}
 
-            <div className="relative h-3 overflow-hidden rounded-full bg-slate-200">
+            <div className="relative h-2 overflow-hidden rounded-full bg-neutral-800 border border-white/5">
 
                 <motion.div
                     initial={{ width: 0 }}

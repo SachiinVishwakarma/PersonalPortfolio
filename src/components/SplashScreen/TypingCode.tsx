@@ -71,19 +71,19 @@ export default function TypingCode() {
             initial={{ opacity: 0, y: 40, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.8 }}
-            className="w-full max-w-3xl overflow-hidden rounded-3xl border border-blue-100 bg-white/70 shadow-2xl backdrop-blur-xl"
+            className="w-full max-w-3xl overflow-hidden rounded-3xl border border-white/10 bg-[#121212] shadow-2xl backdrop-blur-xl"
         >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-blue-100 bg-white/80 px-4 py-3">
+            <div className="flex items-center justify-between border-b border-white/10 bg-[#171717] px-4 py-3">
                 <div className="flex items-center gap-2">
-                    <span className="h-3 w-3 rounded-full bg-red-400"></span>
-                    <span className="h-3 w-3 rounded-full bg-yellow-400"></span>
-                    <span className="h-3 w-3 rounded-full bg-green-400"></span>
+                    <span className="h-3 w-3 rounded-full bg-red-500/80"></span>
+                    <span className="h-3 w-3 rounded-full bg-yellow-500/80"></span>
+                    <span className="h-3 w-3 rounded-full bg-green-500/80"></span>
                 </div>
 
-                <div className="flex items-center gap-2 text-slate-600">
-                    <FileCode2 size={18} />
-                    <span className="text-sm font-medium">
+                <div className="flex items-center gap-2 text-neutral-400">
+                    <FileCode2 size={16} className="text-cyan-400" />
+                    <span className="text-xs font-mono font-medium text-neutral-300">
                         Portfolio.tsx
                     </span>
                 </div>
@@ -92,16 +92,16 @@ export default function TypingCode() {
             </div>
 
             {/* Tabs */}
-            <div className="flex border-b border-blue-100 bg-slate-50">
-                <div className="border-r border-blue-100 bg-white px-5 py-2 text-sm font-medium text-blue-600">
+            <div className="flex border-b border-white/10 bg-[#141414]">
+                <div className="border-r border-white/10 bg-[#1a1a1a] px-5 py-2 text-xs font-mono font-medium text-cyan-400">
                     App.tsx
                 </div>
 
-                <div className="px-5 py-2 text-sm text-slate-400">
+                <div className="px-5 py-2 text-xs font-mono text-neutral-500">
                     Hero.tsx
                 </div>
 
-                <div className="px-5 py-2 text-sm text-slate-400">
+                <div className="px-5 py-2 text-xs font-mono text-neutral-500">
                     Portfolio.tsx
                 </div>
             </div>

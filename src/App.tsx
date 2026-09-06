@@ -22,17 +22,18 @@ export default function App() {
       )}
 
       <div
-        className={`relative transition-opacity duration-1000 ${loading ? "opacity-0 pointer-events-none" : "opacity-100"
-          }`}
+        className={`relative transition-opacity duration-1000 ${
+          loading ? "opacity-0 pointer-events-none" : "opacity-100"
+        }`}
       >
         <Navbar />
 
         <main>
           <Hero />
           <About />
-          <Skills />
           <Projects />
           <Experience />
+          <Skills />
           <Services />
           <Contact />
         </main>
