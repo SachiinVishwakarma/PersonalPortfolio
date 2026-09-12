@@ -1,6 +1,6 @@
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import { useRef, useState } from 'react';
-import { ExternalLink, Github, ArrowUpRight, Sparkles, X, Download, Layers, CheckCircle2 } from 'lucide-react';
+import { ExternalLink, Github, ArrowUpRight, Sparkles, X, Download, Layers, CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react';
 import GlitchText from '../Effects/GlitchText';
 
 interface Project {
@@ -111,9 +111,37 @@ export default function Projects() {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-80px' });
   const [activeIndex, setActiveIndex] = useState(0);
+  const [mobileActiveIndex, setMobileActiveIndex] = useState(0);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
+  const mobileScrollRef = useRef<HTMLDivElement | null>(null);
+  const mobileCardRefs = useRef<(HTMLDivElement | null)[]>([]);
+
   const activeProject = projects[activeIndex];
+
+  const scrollToMobileCard = (index: number) => {
+    setMobileActiveIndex(index);
+    setActiveIndex(index);
+    const cardEl = mobileCardRefs.current[index];
+    if (cardEl && mobileScrollRef.current) {
+      cardEl.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest',
+        inline: 'center',
+      });
+    }
+  };
+
+  const handleMobileScroll = () => {
+    if (!mobileScrollRef.current) return;
+    const container = mobileScrollRef.current;
+    const cardWidth = container.offsetWidth * 0.86;
+    const newIndex = Math.min(projects.length - 1, Math.max(0, Math.round(container.scrollLeft / cardWidth)));
+    if (newIndex !== mobileActiveIndex) {
+      setMobileActiveIndex(newIndex);
+      setActiveIndex(newIndex);
+    }
+  };
 
   return (
     <section
@@ -130,52 +158,227 @@ export default function Projects() {
           initial={{ opacity: 0, y: 30 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
-          className="mb-14 sm:mb-18 md:mb-20 flex flex-col md:flex-row md:items-end justify-between gap-6"
+          className="mb-8 sm:mb-14 md:mb-18 flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6"
         >
           <div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-50 border border-cyan-200/80 text-cyan-800 font-mono text-xs uppercase tracking-widest mb-4 font-semibold">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-50 border border-cyan-200/80 text-cyan-800 font-mono text-xs uppercase tracking-widest mb-3 sm:mb-4 font-semibold">
               <Sparkles size={12} />
               <span>Selected Works</span>
             </div>
-            <h2 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-condensed font-black uppercase tracking-tight text-neutral-900 leading-none">
+            <h2 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-condensed font-black uppercase tracking-tight text-neutral-900 leading-none">
               Featured Work
             </h2>
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="font-handwriting text-cyan-600 text-2xl md:text-3xl -rotate-3 select-none font-bold">
+            <span className="font-handwriting text-cyan-600 text-xl sm:text-2xl md:text-3xl -rotate-3 select-none font-bold">
               curated projects ~
             </span>
           </div>
         </motion.div>
 
-        {/* Mobile Horizontal Project Category Switcher (Visible on mobile/tablet, hidden on lg) */}
-        <div className="lg:hidden flex items-center gap-2 overflow-x-auto pb-3 mb-6 scrollbar-none snap-x">
-          {projects.map((project, index) => {
-            const isActive = activeIndex === index;
-            return (
-              <button
+        {/* MOBILE / TABLET VIEW: Classy Smooth Horizontal Scroll View (< lg) */}
+        <div className="lg:hidden space-y-4">
+          {/* Top Classy Category Chips Bar */}
+          <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-1 -mx-4 px-4 snap-x">
+            {projects.map((project, index) => {
+              const isActive = mobileActiveIndex === index;
+              return (
+                <button
+                  key={project.number}
+                  onClick={() => scrollToMobileCard(index)}
+                  className={`shrink-0 snap-start flex items-center gap-2 px-4 py-2 rounded-full text-xs font-mono uppercase tracking-wider transition-all duration-300 cursor-pointer ${
+                    isActive
+                      ? 'bg-neutral-900 text-white font-bold shadow-md scale-[1.02]'
+                      : 'bg-white text-neutral-600 border border-neutral-200/90 hover:bg-neutral-50'
+                  }`}
+                >
+                  <span className={isActive ? 'text-cyan-400 font-bold' : 'text-neutral-400'}>
+                    {project.number}
+                  </span>
+                  <span className="truncate max-w-[130px]">
+                    {project.title.split(' ')[0]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Horizontal Snap Scroll Track */}
+          <div
+            ref={mobileScrollRef}
+            onScroll={handleMobileScroll}
+            className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar -mx-4 px-4 pb-4 pt-1"
+            style={{ WebkitOverflowScrolling: 'touch' }}
+          >
+            {projects.map((project, index) => (
+              <div
                 key={project.number}
-                onClick={() => setActiveIndex(index)}
-                className={`relative shrink-0 snap-start flex items-center gap-2 px-4 py-2 rounded-full text-xs font-mono uppercase tracking-wider transition-all duration-200 cursor-pointer ${
-                  isActive
-                    ? 'bg-neutral-900 text-white font-bold shadow-md'
-                    : 'bg-white text-neutral-600 border border-neutral-200 hover:bg-neutral-50'
-                }`}
+                ref={(el) => (mobileCardRefs.current[index] = el)}
+                className="w-[86vw] max-w-[360px] shrink-0 snap-center framer-card rounded-3xl overflow-hidden border border-neutral-200 shadow-xl bg-white flex flex-col justify-between"
               >
-                <span className={isActive ? 'text-cyan-400 font-bold' : 'text-neutral-400'}>
-                  {project.number}
-                </span>
-                <span className="truncate max-w-[140px] sm:max-w-none">
-                  {project.title.split(' ')[0]}
-                </span>
-              </button>
-            );
-          })}
+                {/* Visual Media Preview Banner */}
+                <div
+                  onClick={() => setSelectedProject(project)}
+                  className="relative h-48 sm:h-56 w-full overflow-hidden bg-neutral-100 cursor-pointer group/preview"
+                >
+                  <img
+                    src={project.image}
+                    alt={project.title}
+                    className="w-full h-full object-cover group-hover/preview:scale-105 transition-transform duration-700 ease-out"
+                    onError={(e) => {
+                      (e.target as HTMLElement).style.display = 'none';
+                    }}
+                  />
+
+                  {/* Gradient Overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/85 via-neutral-950/25 to-transparent" />
+
+                  {/* Top Bar Badges */}
+                  <div className="absolute top-3 left-3 right-3 flex items-center justify-between z-10 gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <span className="px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-[10px] font-mono font-bold tracking-wider text-white shadow-sm">
+                        {project.number} / 004
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full bg-white/90 backdrop-blur-md border border-neutral-200 text-[10px] font-mono font-bold tracking-wider text-neutral-900 shadow-sm truncate max-w-[130px]">
+                        {project.subtitle}
+                      </span>
+                    </div>
+
+                    <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-neutral-900/80 backdrop-blur-md text-white text-[10px] font-mono font-medium shadow-sm shrink-0">
+                      <Layers size={11} className="text-cyan-400" />
+                      <span>{project.tags[0]}</span>
+                    </div>
+                  </div>
+
+                  {/* Bottom Title Overlay inside Image */}
+                  <div className="absolute bottom-3 left-3 right-3 z-10 text-white">
+                    <h3 className="text-xl font-condensed font-black uppercase tracking-tight drop-shadow-md leading-tight">
+                      {project.title}
+                    </h3>
+                  </div>
+                </div>
+
+                {/* Project Details & Actions Body */}
+                <div className="p-4 sm:p-5 space-y-3.5 flex-1 flex flex-col justify-between">
+                  <div className="space-y-3">
+                    <p className="text-xs text-neutral-600 font-sans leading-relaxed line-clamp-2">
+                      {project.description}
+                    </p>
+
+                    {/* Key Capabilities Pills */}
+                    <div className="space-y-1.5">
+                      {project.features.slice(0, 2).map((feat, idx) => (
+                        <div
+                          key={idx}
+                          className="flex items-start gap-2 p-2 rounded-xl bg-neutral-50 border border-neutral-200/80 text-[11px] font-medium text-neutral-700"
+                        >
+                          <CheckCircle2 size={13} className="text-cyan-600 shrink-0 mt-0.5" />
+                          <span className="leading-snug line-clamp-1">{feat}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Tech Stack Tags */}
+                    <div className="flex flex-wrap gap-1 pt-1 border-t border-neutral-100">
+                      {project.tags.slice(0, 4).map((tag) => (
+                        <span
+                          key={tag}
+                          className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-neutral-100 border border-neutral-200 text-neutral-700 font-medium"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Action Buttons Bar */}
+                  <div className="pt-3 border-t border-neutral-100 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 flex-1">
+                      {project.download ? (
+                        <a
+                          href={project.download}
+                          download
+                          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-[11px] font-bold uppercase tracking-wider shadow-sm flex-1"
+                        >
+                          <Download size={13} />
+                          <GlitchText text="APK" />
+                        </a>
+                      ) : (
+                        <>
+                          {project.demo && project.demo !== '#' && (
+                            <a
+                              href={project.demo}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full bg-neutral-900 text-white text-[11px] font-bold uppercase tracking-wider shadow-sm flex-1"
+                            >
+                              <GlitchText text="Demo" />
+                              <ExternalLink size={12} />
+                            </a>
+                          )}
+                          {project.github && (
+                            <a
+                              href={project.github}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-white border border-neutral-200 text-neutral-800 text-[11px] font-mono uppercase tracking-wider shadow-sm"
+                            >
+                              <Github size={12} />
+                              <GlitchText text="Code" />
+                            </a>
+                          )}
+                        </>
+                      )}
+                    </div>
+
+                    <button
+                      onClick={() => setSelectedProject(project)}
+                      className="inline-flex items-center gap-1 px-3 py-2 rounded-full text-[11px] font-mono text-neutral-700 bg-neutral-100 hover:bg-neutral-200 font-semibold cursor-pointer"
+                    >
+                      <GlitchText text="Details" />
+                      <ArrowUpRight size={12} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Classy Mobile Scroll Indicator & Progress Bar */}
+          <div className="flex items-center justify-between px-2 pt-1">
+            {/* Active Counter */}
+            <div className="flex items-center gap-1.5 font-mono text-xs text-neutral-800 font-bold">
+              <span className="text-cyan-700">0{mobileActiveIndex + 1}</span>
+              <span className="text-neutral-300">/</span>
+              <span className="text-neutral-400 font-medium">0{projects.length}</span>
+            </div>
+
+            {/* Smooth Dynamic Progress Bar */}
+            <div className="flex items-center gap-1.5">
+              {projects.map((_, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => scrollToMobileCard(idx)}
+                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                    mobileActiveIndex === idx
+                      ? 'w-7 bg-neutral-900 shadow-sm'
+                      : 'w-2 bg-neutral-200 hover:bg-neutral-300'
+                  }`}
+                  aria-label={`Go to project ${idx + 1}`}
+                />
+              ))}
+            </div>
+
+            {/* Subtle Swipe Helper */}
+            <span className="text-[10px] font-mono text-neutral-400 font-semibold uppercase tracking-widest">
+              Swipe →
+            </span>
+          </div>
         </div>
 
-        {/* 2-Column Split Layout: Sticky Image Showcase (Left) + Interactive Scroll List (Right on lg) */}
-        <div className="grid lg:grid-cols-12 gap-6 lg:gap-12 items-start">
+        {/* DESKTOP VIEW: 2-Column Split Layout (Visible on lg+) */}
+        <div className="hidden lg:grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           
           {/* Showcase Preview Card (Span 7 on lg, full width on mobile) */}
           <motion.div

@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
-import { ArrowUpRight, CheckCircle2, Sparkles, Layers, Code2, Smartphone, Server, Cpu, Cloud, LucideIcon } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Sparkles, Layers, Code2, Smartphone, Server, Cpu, Cloud, LucideIcon, ChevronLeft, ChevronRight } from 'lucide-react';
 import GlitchText from '../Effects/GlitchText';
 
 interface ServiceItem {
@@ -123,13 +123,41 @@ const servicesList: ServiceItem[] = [
 
 export default function Services() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [mobileActiveIndex, setMobileActiveIndex] = useState(0);
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-80px' });
+
+  const mobileScrollRef = useRef<HTMLDivElement | null>(null);
+  const mobileCardRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const activeService = servicesList[activeIndex];
 
   const handleScrollToContact = () => {
     document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const scrollToMobileService = (index: number) => {
+    setMobileActiveIndex(index);
+    setActiveIndex(index);
+    const cardEl = mobileCardRefs.current[index];
+    if (cardEl && mobileScrollRef.current) {
+      cardEl.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest',
+        inline: 'center',
+      });
+    }
+  };
+
+  const handleMobileScroll = () => {
+    if (!mobileScrollRef.current) return;
+    const container = mobileScrollRef.current;
+    const cardWidth = container.offsetWidth * 0.86;
+    const newIndex = Math.min(servicesList.length - 1, Math.max(0, Math.round(container.scrollLeft / cardWidth)));
+    if (newIndex !== mobileActiveIndex) {
+      setMobileActiveIndex(newIndex);
+      setActiveIndex(newIndex);
+    }
   };
 
   return (
@@ -148,57 +176,202 @@ export default function Services() {
           initial={{ opacity: 0, y: 30 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
-          className="mb-12 sm:mb-16 md:mb-20"
+          className="mb-8 sm:mb-14 md:mb-18"
         >
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-50 border border-cyan-200/80 text-cyan-800 font-mono text-xs uppercase tracking-widest mb-4 font-semibold">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-50 border border-cyan-200/80 text-cyan-800 font-mono text-xs uppercase tracking-widest mb-3 sm:mb-4 font-semibold">
                 <Sparkles size={12} />
                 <span>Capabilities &amp; Offerings</span>
               </div>
               
-              <h2 className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-condensed font-black tracking-tight uppercase text-neutral-900 leading-none">
+              <h2 className="text-4xl sm:text-6xl md:text-7xl lg:text-9xl font-condensed font-black tracking-tight uppercase text-neutral-900 leading-none">
                 Services
               </h2>
             </div>
 
-            <div className="pb-2">
-              <span className="font-handwriting text-cyan-600 text-2xl -rotate-3 select-none font-bold block">
+            <div className="pb-1 sm:pb-2">
+              <span className="font-handwriting text-cyan-600 text-xl sm:text-2xl -rotate-3 select-none font-bold block">
                 how I can help ~
               </span>
             </div>
           </div>
         </motion.div>
 
-        {/* Mobile Horizontal Service Switcher (Visible on mobile/tablet, hidden on lg) */}
-        <div className="lg:hidden flex items-center gap-2 overflow-x-auto pb-3 mb-6 scrollbar-none snap-x">
-          {servicesList.map((service, index) => {
-            const isActive = activeIndex === index;
-            const Icon = service.icon;
-            return (
-              <button
-                key={service.number}
-                onClick={() => setActiveIndex(index)}
-                className={`relative shrink-0 snap-start flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-mono uppercase tracking-wider transition-all duration-200 cursor-pointer ${
-                  isActive
-                    ? 'bg-neutral-900 text-white font-bold shadow-md'
-                    : 'bg-white text-neutral-600 border border-neutral-200 hover:bg-neutral-50'
-                }`}
-              >
-                <Icon size={13} className={isActive ? 'text-cyan-400' : 'text-neutral-400'} />
-                <span className={isActive ? 'text-cyan-400 font-bold' : 'text-neutral-400'}>
-                  {service.number}
-                </span>
-                <span className="truncate max-w-[130px]">
-                  {service.tag}
-                </span>
-              </button>
-            );
-          })}
+        {/* MOBILE / TABLET VIEW: Classy Smooth Horizontal Scroll View (< lg) */}
+        <div className="lg:hidden space-y-4">
+          {/* Top Classy Category Tabs Bar */}
+          <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-1 -mx-4 px-4 snap-x">
+            {servicesList.map((service, index) => {
+              const isActive = mobileActiveIndex === index;
+              const Icon = service.icon;
+              return (
+                <button
+                  key={service.number}
+                  onClick={() => scrollToMobileService(index)}
+                  className={`shrink-0 snap-start flex items-center gap-2 px-4 py-2 rounded-full text-xs font-mono uppercase tracking-wider transition-all duration-300 cursor-pointer ${
+                    isActive
+                      ? 'bg-neutral-900 text-white font-bold shadow-md scale-[1.02]'
+                      : 'bg-white text-neutral-600 border border-neutral-200/90 hover:bg-neutral-50'
+                  }`}
+                >
+                  <Icon size={12} className={isActive ? 'text-cyan-400' : 'text-neutral-400'} />
+                  <span className={isActive ? 'text-cyan-400 font-bold' : 'text-neutral-400'}>
+                    {service.number}
+                  </span>
+                  <span className="truncate max-w-[130px]">
+                    {service.tag}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Horizontal Snap Scroll Track */}
+          <div
+            ref={mobileScrollRef}
+            onScroll={handleMobileScroll}
+            className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar -mx-4 px-4 pb-4 pt-1"
+            style={{ WebkitOverflowScrolling: 'touch' }}
+          >
+            {servicesList.map((service, index) => {
+              const Icon = service.icon;
+              return (
+                <div
+                  key={service.number}
+                  ref={(el) => (mobileCardRefs.current[index] = el)}
+                  className="w-[86vw] max-w-[360px] shrink-0 snap-center framer-card rounded-3xl overflow-hidden border border-neutral-200 shadow-xl bg-white flex flex-col justify-between"
+                >
+                  {/* Visual Graphic Banner */}
+                  <div
+                    className={`relative h-36 w-full bg-gradient-to-br ${service.bgGradient} p-4 flex flex-col justify-between overflow-hidden text-white`}
+                  >
+                    <div
+                      className="absolute inset-0 opacity-10 pointer-events-none"
+                      style={{
+                        backgroundImage: `radial-gradient(#ffffff 2px, transparent 2px)`,
+                        backgroundSize: '20px 20px',
+                      }}
+                    />
+                    <div className="absolute -top-10 -right-10 w-36 h-36 bg-white/15 rounded-full blur-2xl pointer-events-none" />
+
+                    {/* Top Bar inside Graphic Banner */}
+                    <div className="relative z-10 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5">
+                        <span className="p-1 rounded-lg bg-white/20 backdrop-blur-md border border-white/20 text-white">
+                          <Icon size={12} />
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-md border border-white/20 text-[10px] font-mono font-bold tracking-wider uppercase">
+                          {service.number} / 005
+                        </span>
+                      </div>
+                      <span className="font-mono text-[10px] text-white/80 tracking-widest uppercase font-medium truncate max-w-[130px]">
+                        {service.illustrationSubtitle}
+                      </span>
+                    </div>
+
+                    {/* Center Massive Branding Graphic Display */}
+                    <div className="relative z-10 my-auto text-center py-1">
+                      <h3 className="text-2xl font-condensed font-black tracking-tight text-white uppercase drop-shadow-md leading-none">
+                        {service.illustrationLogo}
+                      </h3>
+                      <p className="font-mono text-[10px] text-white/80 uppercase tracking-widest font-semibold mt-0.5">
+                        Speed &amp; Scale
+                      </p>
+                    </div>
+
+                    {/* Tech Pills */}
+                    <div className="relative z-10 flex flex-wrap gap-1 pt-1">
+                      {service.techStack.slice(0, 4).map((tech) => (
+                        <span
+                          key={tech}
+                          className="px-2 py-0.5 rounded-full bg-black/35 backdrop-blur-md border border-white/15 text-[9px] font-mono font-semibold text-white/90"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Service Details & Deliverables Body */}
+                  <div className="p-4 space-y-3.5 flex-1 flex flex-col justify-between">
+                    <div className="space-y-2.5">
+                      <div>
+                        <span className="text-[10px] font-mono uppercase tracking-widest text-cyan-700 font-bold block mb-0.5">
+                          {service.subtitle}
+                        </span>
+                        <h3 className="text-lg font-condensed font-extrabold uppercase text-neutral-900 leading-snug">
+                          {service.title}
+                        </h3>
+                        <p className="mt-1 text-xs text-neutral-600 font-sans leading-relaxed line-clamp-2">
+                          {service.description}
+                        </p>
+                      </div>
+
+                      {/* Deliverables Checklist */}
+                      <div className="space-y-1.5 pt-2 border-t border-neutral-100">
+                        {service.deliverables.slice(0, 3).map((item, idx) => (
+                          <div
+                            key={idx}
+                            className="flex items-start gap-2 p-1.5 rounded-xl bg-neutral-50 border border-neutral-200/80 text-[11px] font-medium text-neutral-700"
+                          >
+                            <CheckCircle2 size={13} className="text-cyan-600 shrink-0 mt-0.5" />
+                            <span className="leading-snug line-clamp-1">{item}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Action CTA Button */}
+                    <div className="pt-3 border-t border-neutral-100">
+                      <button
+                        onClick={handleScrollToContact}
+                        className="group w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-bold uppercase tracking-wider shadow-sm transition-all cursor-pointer"
+                      >
+                        <GlitchText text="Get Started" />
+                        <ArrowUpRight size={13} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Classy Mobile Scroll Indicator & Progress Bar */}
+          <div className="flex items-center justify-between px-2 pt-1">
+            {/* Active Counter */}
+            <div className="flex items-center gap-1.5 font-mono text-xs text-neutral-800 font-bold">
+              <span className="text-cyan-700">0{mobileActiveIndex + 1}</span>
+              <span className="text-neutral-300">/</span>
+              <span className="text-neutral-400 font-medium">0{servicesList.length}</span>
+            </div>
+
+            {/* Smooth Dynamic Progress Bar */}
+            <div className="flex items-center gap-1.5">
+              {servicesList.map((_, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => scrollToMobileService(idx)}
+                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                    mobileActiveIndex === idx
+                      ? 'w-7 bg-neutral-900 shadow-sm'
+                      : 'w-2 bg-neutral-200 hover:bg-neutral-300'
+                  }`}
+                  aria-label={`Go to service ${idx + 1}`}
+                />
+              ))}
+            </div>
+
+            {/* Subtle Swipe Helper */}
+            <span className="text-[10px] font-mono text-neutral-400 font-semibold uppercase tracking-widest">
+              Swipe →
+            </span>
+          </div>
         </div>
 
-        {/* 2-Column Split Layout: Numbered Interactive List (Left on lg) + Visual Showcase Card (Right on lg) */}
-        <div className="grid lg:grid-cols-12 gap-6 lg:gap-12 items-start">
+        {/* DESKTOP VIEW: 2-Column Split Layout (Visible on lg+) */}
+        <div className="hidden lg:grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           
           {/* Visual Showcase Card (Span 7 on lg, full width on mobile) */}
           <motion.div

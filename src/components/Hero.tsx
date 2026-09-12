@@ -238,7 +238,7 @@ export default function Hero() {
   };
 
   return (
-    <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden pt-28 pb-16 bg-[#FAF8F5]">
+    <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20 sm:pt-28 pb-10 sm:pb-16 bg-[#FAF8F5]">
       {/* 3D Interactive Canvas */}
       <HeroScene />
 
@@ -351,7 +351,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.3 }}
-            className="mt-5 sm:mt-8 max-w-2xl text-sm sm:text-base md:text-lg text-neutral-600 font-sans leading-relaxed text-balance px-2 sm:px-0"
+            className="mt-3.5 sm:mt-8 max-w-2xl text-xs sm:text-base md:text-lg text-neutral-600 font-sans leading-relaxed text-balance px-2 sm:px-0"
           >
             Full Stack Developer specializing in building high-performance web & mobile applications with <span className="text-neutral-900 font-semibold">React, Node.js, Express, MySQL, and .NET</span>. Focused on clean architecture, intuitive interfaces, and scalable engineering.
           </motion.p>
@@ -361,7 +361,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.45 }}
-            className="flex flex-wrap items-center justify-center gap-4 mt-8 sm:mt-10"
+            className="flex flex-wrap items-center justify-center gap-2 sm:gap-4 mt-4 sm:mt-9"
           >
             <motion.a
               href="#projects"
@@ -371,10 +371,10 @@ export default function Hero() {
               }}
               whileHover={{ scale: 1.04, y: -2 }}
               whileTap={{ scale: 0.96 }}
-              className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-neutral-900 hover:bg-neutral-800 text-white font-semibold text-sm uppercase tracking-wider shadow-lg shadow-neutral-900/10 transition-all cursor-pointer"
+              className="group inline-flex items-center gap-2 px-4 sm:px-7 py-2.5 sm:py-3.5 rounded-full bg-neutral-900 hover:bg-neutral-800 text-white font-semibold text-xs sm:text-sm uppercase tracking-wider shadow-lg shadow-neutral-900/10 transition-all cursor-pointer"
             >
               <GlitchText text="Explore Work" />
-              <ArrowUpRight size={16} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+              <ArrowUpRight size={15} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </motion.a>
 
             <motion.a
@@ -382,9 +382,9 @@ export default function Hero() {
               download
               whileHover={{ scale: 1.04, y: -2 }}
               whileTap={{ scale: 0.96 }}
-              className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-white hover:bg-neutral-50 border border-neutral-200 text-neutral-800 font-semibold text-sm uppercase tracking-wider shadow-sm transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-3.5 sm:px-6 py-2.5 sm:py-3.5 rounded-full bg-white hover:bg-neutral-50 border border-neutral-200 text-neutral-800 font-semibold text-xs sm:text-sm uppercase tracking-wider shadow-sm transition-all cursor-pointer"
             >
-              <Download size={16} className="text-cyan-600" />
+              <Download size={15} className="text-cyan-600" />
               <GlitchText text="Download CV" />
             </motion.a>
 
@@ -396,9 +396,9 @@ export default function Hero() {
               }}
               whileHover={{ scale: 1.04, y: -2 }}
               whileTap={{ scale: 0.96 }}
-              className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-transparent hover:bg-neutral-100 border border-neutral-200/80 text-neutral-600 hover:text-neutral-900 font-mono text-xs uppercase tracking-widest transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 sm:px-5 py-2 sm:py-3.5 rounded-full bg-transparent hover:bg-neutral-100 border border-neutral-200/80 text-neutral-600 hover:text-neutral-900 font-mono text-[11px] sm:text-xs uppercase tracking-widest transition-all cursor-pointer"
             >
-              <Sparkles size={14} className="text-indigo-600" />
+              <Sparkles size={13} className="text-indigo-600" />
               <GlitchText text="Get In Touch" />
             </motion.a>
           </motion.div>
@@ -408,7 +408,7 @@ export default function Hero() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.7, delay: 0.6 }}
-            className="flex items-center gap-3 mt-10 pt-6 border-t border-neutral-200/60"
+            className="flex items-center gap-2.5 sm:gap-3 mt-4 sm:mt-10 pt-3.5 sm:pt-6 border-t border-neutral-200/60"
           >
             {socialLinks.map((social) => (
               <motion.a
@@ -418,10 +418,10 @@ export default function Hero() {
                 rel="noopener noreferrer"
                 whileHover={{ scale: 1.12, y: -2 }}
                 whileTap={{ scale: 0.95 }}
-                className="p-3 rounded-full bg-white border border-neutral-200 text-neutral-600 hover:text-cyan-600 hover:border-cyan-400 hover:bg-cyan-50/40 shadow-sm transition-all"
+                className="p-2.5 sm:p-3 rounded-full bg-white border border-neutral-200 text-neutral-600 hover:text-cyan-600 hover:border-cyan-400 hover:bg-cyan-50/40 shadow-sm transition-all cursor-pointer"
                 title={social.label}
               >
-                <social.icon size={18} />
+                <social.icon size={16} className="sm:w-[18px] sm:h-[18px]" />
               </motion.a>
             ))}
           </motion.div>
