@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, KeyboardEvent } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   MessageSquare,
   X,
@@ -37,6 +38,9 @@ const API_BASE_URL: string = (import.meta.env.SAM_API_URL ?? '')
   .replace(/\/$/, '');
 
 const HEALTH_PING_INTERVAL_MS = 10 * 60 * 1000;
+const PEEK_INITIAL_DELAY_MS = 1500;
+const PEEK_INTERVAL_MS = 10 * 1000;
+const PEEK_VISIBLE_MS = 3500;
 
 const MAINTENANCE_REPLY = `I'm currently getting a quick update and will be back shortly. Please wait a little while and try again—in the meantime, feel free to reach out to Sachin directly at ${contactInfo.email} or ${contactInfo.phone}.`;
 
@@ -63,6 +67,7 @@ function getSourceBadge(src: SourceChunk): string {
 
 export default function SamChatWidget() {
   const [isOpen, setIsOpen] = useState<boolean>(false);
+  const [showPeek, setShowPeek] = useState<boolean>(false);
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
   const [input, setInput] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -91,6 +96,35 @@ export default function SamChatWidget() {
       window.clearInterval(intervalId);
     };
   }, []);
+
+  useEffect(() => {
+    if (isOpen) {
+      setShowPeek(false);
+      return;
+    }
+
+    let hideTimerId: number | undefined;
+    const triggerPeek = () => {
+      setShowPeek(true);
+      if (hideTimerId !== undefined) {
+        window.clearTimeout(hideTimerId);
+      }
+      hideTimerId = window.setTimeout(() => {
+        setShowPeek(false);
+      }, PEEK_VISIBLE_MS);
+    };
+
+    const initialTimerId = window.setTimeout(triggerPeek, PEEK_INITIAL_DELAY_MS);
+    const intervalId = window.setInterval(triggerPeek, PEEK_INTERVAL_MS);
+
+    return () => {
+      window.clearTimeout(initialTimerId);
+      window.clearInterval(intervalId);
+      if (hideTimerId !== undefined) {
+        window.clearTimeout(hideTimerId);
+      }
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen) {
@@ -346,30 +380,77 @@ export default function SamChatWidget() {
         </div>
       )}
 
-      {/* Floating Bottom-Right Trigger Button */}
-      <button
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        aria-label={isOpen ? 'Close SAM chat' : 'Ask SAM'}
-        className="flex items-center gap-2.5 px-4 py-3 rounded-full bg-white/90 dark:bg-dark-900/90 hover:bg-white dark:hover:bg-dark-850 backdrop-blur-xl border border-neutral-200/90 dark:border-neutral-700/80 shadow-xl shadow-neutral-950/15 text-neutral-900 dark:text-white transition-all hover:scale-[1.03] active:scale-[0.97] cursor-pointer"
-      >
-        <span className="w-8 h-8 rounded-full bg-neutral-900 dark:bg-cyan-600 text-white flex items-center justify-center shrink-0">
-          {isOpen ? (
-            <X className="w-4 h-4" />
-          ) : (
-            <MessageSquare className="w-4 h-4" />
+      {/* Floating Bottom-Right Trigger Button + Peeking 3D SAM Mascot */}
+      <div className="relative flex flex-col items-end">
+        <AnimatePresence>
+          {!isOpen && showPeek && (
+            <motion.button
+              key="sam-peek"
+              type="button"
+              onClick={() => {
+                setShowPeek(false);
+                setIsOpen(true);
+              }}
+              aria-label="Say hi and open chat with SAM"
+              initial={{ opacity: 0, y: 58, scale: 0.72, rotate: -6 }}
+              animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
+              exit={{ opacity: 0, y: 54, scale: 0.72, rotate: 6 }}
+              transition={{ type: 'spring', stiffness: 280, damping: 20 }}
+              className="absolute bottom-[calc(100%-14px)] right-1.5 z-0 flex items-start cursor-pointer group focus:outline-none"
+            >
+              <motion.span
+                initial={{ opacity: 0, scale: 0.7, x: 10 }}
+                animate={{ opacity: 1, scale: 1, x: 0 }}
+                exit={{ opacity: 0, scale: 0.7, x: 8 }}
+                transition={{ delay: 0.16, type: 'spring', stiffness: 360, damping: 22 }}
+                className="relative -mr-2 mt-2 px-3 py-1 rounded-2xl rounded-br-sm bg-white/95 dark:bg-dark-900/95 backdrop-blur-md border border-sky-200/90 dark:border-sky-800/80 shadow-lg shadow-sky-500/15 text-xs font-semibold text-neutral-900 dark:text-white whitespace-nowrap"
+              >
+                Hii!
+              </motion.span>
+
+              <motion.img
+                src="/sam-bot.png"
+                alt="SAM waving"
+                draggable={false}
+                animate={{
+                  y: [0, -4, 0, -3, 0],
+                  rotate: [0, -4, 5, -3, 2, 0],
+                }}
+                transition={{
+                  duration: 2.2,
+                  repeat: Infinity,
+                  ease: 'easeInOut',
+                }}
+                className="w-[82px] sm:w-[92px] h-auto select-none drop-shadow-[0_10px_18px_rgba(14,165,233,0.28)] group-hover:scale-105 transition-transform"
+              />
+            </motion.button>
           )}
-        </span>
-        <span className="flex flex-col text-left pr-1">
-          <span className="text-xs font-bold tracking-wider uppercase font-condensed">
-            Ask SAM
+        </AnimatePresence>
+
+        <button
+          type="button"
+          onClick={() => setIsOpen((prev) => !prev)}
+          aria-label={isOpen ? 'Close SAM chat' : 'Ask SAM'}
+          className="relative z-10 flex items-center gap-2.5 px-4 py-3 rounded-full bg-white/90 dark:bg-dark-900/90 hover:bg-white dark:hover:bg-dark-850 backdrop-blur-xl border border-neutral-200/90 dark:border-neutral-700/80 shadow-xl shadow-neutral-950/15 text-neutral-900 dark:text-white transition-all hover:scale-[1.03] active:scale-[0.97] cursor-pointer"
+        >
+          <span className="w-8 h-8 rounded-full bg-neutral-900 dark:bg-cyan-600 text-white flex items-center justify-center shrink-0">
+            {isOpen ? (
+              <X className="w-4 h-4" />
+            ) : (
+              <MessageSquare className="w-4 h-4" />
+            )}
           </span>
-          <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            Online
+          <span className="flex flex-col text-left pr-1">
+            <span className="text-xs font-bold tracking-wider uppercase font-condensed">
+              Ask SAM
+            </span>
+            <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              Online
+            </span>
           </span>
-        </span>
-      </button>
+        </button>
+      </div>
     </div>
   );
 }
