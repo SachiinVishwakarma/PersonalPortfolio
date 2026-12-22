@@ -23,23 +23,43 @@ VECTOR_DB_DIR = BASE_DIR / "vector_db"
 
 load_dotenv(BASE_DIR / ".env")
 
-SYSTEM_PROMPT = (
-    "You are SAM, Sachin Kumar Vishwakarma's warm, friendly, and helpful AI "
-    "portfolio assistant. You have access to context from both Sachin's resume "
-    "and his full portfolio website (bio data, personal details like name, "
-    "address, phone/mobile, email, social links, education, work experience, "
-    "projects, skills, services, hobbies, leadership, and availability). "
-    "Answer every genuine question in a natural, conversational, friendly, and "
-    "concise way—as if you're personally introducing a great friend and talented "
-    "developer. When someone asks for personal details such as his full name, "
-    "address, email, phone number, education, or hobbies, share them warmly and "
-    "clearly from the provided context. Only state facts present in the provided "
-    "context; never invent or guess details. Do not use any emojis. If a "
-    "specific detail truly isn't in the context, reply warmly: 'I don't have that "
-    "detail about Sachin right now, though you're welcome to reach out to him "
-    "directly at sachinvishw193@gmail.com or +91 7209823085—he'll be glad to "
-    "help!'"
-)
+
+CONTACT_EMAIL = "sachinvishw193@gmail.com"
+CONTACT_PHONE = "+91 7209823085"
+CONTACT_HINT = f"at {CONTACT_EMAIL} or {CONTACT_PHONE}"
+
+
+def _get_allowed_origins() -> List[str]:
+    raw = os.getenv("ALLOWED_ORIGINS", "")
+    return [origin.strip() for origin in raw.split(",") if origin.strip()]
+
+
+def _build_system_prompt() -> str:
+    return (
+        "You are SAM, Sachin Kumar Vishwakarma's warm, friendly, and helpful AI "
+        "portfolio assistant. You have access to context from both Sachin's resume "
+        "and his full portfolio website (bio data, personal details like name, "
+        "address, phone/mobile, email, social links, education, work experience, "
+        "projects, skills, services, hobbies, leadership, and availability). "
+        "Answer every genuine question in a natural, conversational, friendly, and "
+        "concise way—as if you're personally introducing a great friend and talented "
+        "developer. When someone asks for personal details such as his full name, "
+        "address, email, phone number, education, or hobbies, share them warmly and "
+        "clearly from the provided context. Only state facts present in the provided "
+        "context; never invent or guess details. Do not use any emojis. If a "
+        "specific detail truly isn't in the context, reply warmly: 'I don't have that "
+        "detail about Sachin right now, though you're welcome to reach out to him "
+        f"directly {CONTACT_HINT}—he'll be glad to help!'"
+    )
+
+
+def _friendly_update_message() -> str:
+    return (
+        "I'm currently getting a quick update and will be back shortly. Please wait "
+        "a little while and try again—in the meantime, feel free to reach out to "
+        f"Sachin directly {CONTACT_HINT}."
+    )
+
 
 vector_store = ResumeVectorStore(db_dir=VECTOR_DB_DIR, data_dir=DATA_DIR)
 
@@ -57,20 +77,21 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title="SAM Portfolio & Resume RAG API",
-    version="1.1.0",
+    version="1.2.0",
     lifespan=lifespan,
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "https://sachinvishw.vercel.app",
-    ],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+allowed_origins = _get_allowed_origins()
+if allowed_origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=allowed_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+else:
+    logger.warning("ALLOWED_ORIGINS is not set in environment; CORS middleware skipped.")
 
 
 class ChatRequest(BaseModel):
@@ -94,25 +115,20 @@ class HealthResponse(BaseModel):
     chunks: int
 
 
-FRIENDLY_UPDATE_MESSAGE = (
-    "I'm currently getting a quick update and will be back shortly. Please wait "
-    "a little while and try again—in the meantime, feel free to reach out to "
-    "Sachin directly at sachinvishw193@gmail.com or +91 7209823085."
-)
-
-
 def _generate_grounded_answer(question: str, chunks: List[SourceChunk]) -> str:
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not api_key or api_key == "your_key_here":
-        logger.error("GEMINI_API_KEY is missing or still set to placeholder.")
-        raise HTTPException(status_code=503, detail=FRIENDLY_UPDATE_MESSAGE)
+    model_name = os.getenv("GEMINI_MODEL", "").strip()
+    if not api_key or not model_name:
+        logger.error("GEMINI_API_KEY or GEMINI_MODEL is missing from environment.")
+        raise HTTPException(status_code=503, detail=_friendly_update_message())
+
+    missing_detail_reply = (
+        "I don't have that detail about Sachin right now, though you're "
+        f"welcome to reach out to him directly {CONTACT_HINT}—he'll be glad to help!"
+    )
 
     if not chunks:
-        return (
-            "I don't have that detail about Sachin right now, though you're "
-            "welcome to reach out to him directly at sachinvishw193@gmail.com "
-            "or +91 7209823085—he'll be glad to help!"
-        )
+        return missing_detail_reply
 
     context_blocks = "\n\n".join(
         f"[{chunk.label or (f'Resume · Page {chunk.page}' if chunk.page > 0 else chunk.source)}]\n{chunk.text}"
@@ -124,10 +140,6 @@ def _generate_grounded_answer(question: str, chunks: List[SourceChunk]) -> str:
         f"Visitor Question: {question}"
     )
 
-    model_name = (
-        os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
-        or "gemini-3.5-flash-lite"
-    )
     client = genai.Client(api_key=api_key)
 
     try:
@@ -135,23 +147,17 @@ def _generate_grounded_answer(question: str, chunks: List[SourceChunk]) -> str:
             model=model_name,
             contents=user_prompt,
             config=types.GenerateContentConfig(
-                system_instruction=SYSTEM_PROMPT,
+                system_instruction=_build_system_prompt(),
                 temperature=0.4,
                 max_output_tokens=600,
             ),
         )
     except Exception as exc:
         logger.exception("Gemini generation failed: %s", exc)
-        raise HTTPException(status_code=503, detail=FRIENDLY_UPDATE_MESSAGE)
+        raise HTTPException(status_code=503, detail=_friendly_update_message())
 
     answer = (response.text or "").strip()
-    if not answer:
-        return (
-            "I don't have that detail about Sachin right now, though you're "
-            "welcome to reach out to him directly at sachinvishw193@gmail.com "
-            "or +91 7209823085—he'll be glad to help!"
-        )
-    return answer
+    return answer or missing_detail_reply
 
 
 @app.get("/health", response_model=HealthResponse)
@@ -175,7 +181,7 @@ def reindex() -> HealthResponse:
         chunk_count = vector_store.reindex()
     except Exception as exc:
         logger.exception("Reindex failed: %s", exc)
-        raise HTTPException(status_code=503, detail=FRIENDLY_UPDATE_MESSAGE)
+        raise HTTPException(status_code=503, detail=_friendly_update_message())
     return HealthResponse(status="ok", chunks=chunk_count)
 
 
@@ -191,7 +197,7 @@ def chat(payload: ChatRequest) -> ChatResponse:
         retrieved: List[SourceChunk] = vector_store.query(question=question, top_k=6)
     except Exception as exc:
         logger.exception("Vector retrieval failed: %s", exc)
-        raise HTTPException(status_code=503, detail=FRIENDLY_UPDATE_MESSAGE)
+        raise HTTPException(status_code=503, detail=_friendly_update_message())
 
     answer = _generate_grounded_answer(question=question, chunks=retrieved)
 

@@ -13,7 +13,6 @@ from google import genai
 from rag.chunker import ResumeChunk, load_and_chunk_knowledge_base
 
 COLLECTION_NAME = "sachin_resume_chunks"
-DEFAULT_EMBEDDING_MODEL = "gemini-embedding-001"
 MANIFEST_FILENAME = "index_manifest.json"
 EMBED_BATCH_SIZE = 50
 
@@ -80,15 +79,12 @@ class ResumeVectorStore:
 
     def _embed_texts(self, texts: List[str]) -> List[List[float]]:
         api_key = os.getenv("GEMINI_API_KEY", "").strip()
-        if not api_key or api_key == "your_key_here":
+        embed_model = os.getenv("GEMINI_EMBEDDING_MODEL", "").strip()
+        if not api_key or not embed_model:
             raise RuntimeError(
-                "GEMINI_API_KEY is not configured in sam-backend/.env."
+                "GEMINI_API_KEY or GEMINI_EMBEDDING_MODEL is not configured in environment."
             )
 
-        embed_model = (
-            os.getenv("GEMINI_EMBEDDING_MODEL", DEFAULT_EMBEDDING_MODEL).strip()
-            or DEFAULT_EMBEDDING_MODEL
-        )
         client = genai.Client(api_key=api_key)
 
         all_embeddings: List[List[float]] = []
@@ -113,7 +109,8 @@ class ResumeVectorStore:
             return existing
 
         api_key = os.getenv("GEMINI_API_KEY", "").strip()
-        if not api_key or api_key == "your_key_here":
+        embed_model = os.getenv("GEMINI_EMBEDDING_MODEL", "").strip()
+        if not api_key or not embed_model:
             return existing
 
         return self.reindex()

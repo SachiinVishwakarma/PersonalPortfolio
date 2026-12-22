@@ -10,6 +10,8 @@ import {
   RotateCcw,
 } from 'lucide-react';
 
+import { contactInfo } from './ContactInfo';
+
 export interface SourceChunk {
   page: number;
   text: string;
@@ -30,13 +32,13 @@ interface ChatApiResponse {
   sources: SourceChunk[];
 }
 
-const API_BASE_URL: string =
-  import.meta.env.VITE_SAM_API_URL || 'http://localhost:8000';
+const API_BASE_URL: string = (import.meta.env.VITE_SAM_API_URL ?? '')
+  .trim()
+  .replace(/\/$/, '');
 
 const HEALTH_PING_INTERVAL_MS = 10 * 60 * 1000;
 
-const MAINTENANCE_REPLY =
-  "I'm currently getting a quick update and will be back shortly. Please wait a little while and try again—in the meantime, feel free to reach out to Sachin directly at sachinvishw193@gmail.com or +91 7209823085.";
+const MAINTENANCE_REPLY = `I'm currently getting a quick update and will be back shortly. Please wait a little while and try again—in the meantime, feel free to reach out to Sachin directly at ${contactInfo.email} or ${contactInfo.phone}.`;
 
 const INITIAL_MESSAGE: ChatMessage = {
   id: 'sam-welcome',
@@ -70,7 +72,8 @@ export default function SamChatWidget() {
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    const healthUrl = `${API_BASE_URL.replace(/\/$/, '')}/health`;
+    if (!API_BASE_URL) return;
+    const healthUrl = `${API_BASE_URL}/health`;
     let isCancelled = false;
 
     const pingHealth = () => {
@@ -137,7 +140,11 @@ export default function SamChatWidget() {
     setIsLoading(true);
 
     try {
-      const response = await fetch(`${API_BASE_URL.replace(/\/$/, '')}/chat`, {
+      if (!API_BASE_URL) {
+        throw new Error('Backend URL not configured');
+      }
+
+      const response = await fetch(`${API_BASE_URL}/chat`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
