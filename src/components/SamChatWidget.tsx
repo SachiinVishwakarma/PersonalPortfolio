@@ -32,7 +32,7 @@ interface ChatApiResponse {
   sources: SourceChunk[];
 }
 
-const API_BASE_URL: string = (import.meta.env.VITE_SAM_API_URL ?? '')
+const API_BASE_URL: string = (import.meta.env.SAM_API_URL ?? '')
   .trim()
   .replace(/\/$/, '');
 
