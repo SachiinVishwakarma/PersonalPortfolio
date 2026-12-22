@@ -11,6 +11,7 @@ import Experience from "./components/Experience";
 import Services from "./components/Services";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
+import SamChatWidget from "./components/SamChatWidget";
 
 export default function App() {
   const [loading, setLoading] = useState(true);
@@ -39,7 +40,10 @@ export default function App() {
         </main>
 
         <Footer />
+
+        {/* Floating AI RAG Assistant in Bottom-Right */}
+        <SamChatWidget />
       </div>
     </>
   );
-}
+}

@@ -21,3 +21,8 @@ dist-ssr
 *.sln
 *.sw?
 .env
+sam-backend/.env
+sam-backend/vector_db/
+sam-backend/__pycache__/
+sam-backend/**/__pycache__/
+sam-backend/.venv/

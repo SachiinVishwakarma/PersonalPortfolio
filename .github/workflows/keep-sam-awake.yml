@@ -1,0 +1,21 @@
+name: Keep SAM Backend Awake
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping-health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping SAM /health endpoint
+        env:
+          SAM_API_URL: ${{ secrets.SAM_API_URL }}
+        run: |
+          if [ -z "$SAM_API_URL" ]; then
+            echo "SAM_API_URL secret not configured yet. Skipping ping."
+            exit 0
+          fi
+          curl -fsS --max-time 20 "${SAM_API_URL%/}/health"
+          echo ""
